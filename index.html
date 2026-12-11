@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Universe — مجرة في عنيكي ✦</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background MP3 Music -->
+  <audio id="bgMusic" src="assets/take-me-to-the-moon.mp3" loop preload="auto"></audio>
+
+  <!-- Live interactive starfield & shooting stars canvas -->
+  <canvas id="cosmosCanvas" aria-hidden="true"></canvas>
+  <div class="nebula-ambient" aria-hidden="true"></div>
+
+  <!-- Act 0: Brightest Star Intro Curtain -->
+  <section id="introCurtain" class="intro-curtain" aria-label="Introduction">
+    <div class="intro-inner">
+      <p class="intro-whisper" data-i18n="introWhisper">في ناس لما بتبص في عنيهم… بتشوف عالم كامل.</p>
+      <button id="enterStarBtn" class="star-portal-btn" aria-label="Enter My Universe">
+        <svg class="four-point-star" viewBox="0 0 100 100" width="96" height="96">
+          <defs>
+            <radialGradient id="starGlowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff8e7" />
+              <stop offset="45%" stop-color="#ffd98e" />
+              <stop offset="100%" stop-color="#ffb86c" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="46" fill="url(#starGlowGrad)" opacity="0.55" />
+          <path d="M50 6 Q53 47 94 50 Q53 53 50 94 Q47 53 6 50 Q47 47 50 6 Z" fill="#fff7e2" />
+        </svg>
+      </button>
+      <p class="intro-cta" data-i18n="introCta">دوسي على النجمة دي وشوفي عنيكي بعيني ✦</p>
+    </div>
+  </section>
+
+  <!-- Floating Top Controls -->
+  <header class="top-bar">
+    <div class="brand-mark">
+      <span class="brand-star">✦</span>
+      <span class="brand-script">My Universe</span>
+    </div>
+    <div class="top-actions">
+      <button id="soundToggleBtn" class="pill-btn" type="button" title="Toggle Music">
+        <span id="soundIcon">♪</span>
+        <span data-i18n="soundOff">تشغيل الموسيقى</span>
+      </button>
+      <button id="langToggleBtn" class="pill-btn" type="button">English</button>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- Act I: Hero & Interactive Drawing Canvas -->
+    <section class="hero-section reveal">
+      <div class="hero-header">
+        <span class="eyebrow" data-i18n="heroEyebrow">رسمة بالبن تول… لعنيكي</span>
+        <h1 class="hero-title" data-i18n="heroTitle">عنيكي… مجرة مليانة نجوم</h1>
+        <p class="hero-subtitle" data-i18n="heroSubtitle">
+          كل ما بسرح في صورة عنيكي بحس ان الكون كله جوا عنيكي انتي دي صورة توصفلك انا شايف عنيكي ازاي
+        </p>
+      </div>
+
+      <!-- Mode Controls -->
+      <div class="canvas-controls" role="tablist" aria-label="Artwork viewing modes">
+        <button class="mode-btn active" data-mode="compare" type="button" data-i18n="modeCompare">من الصورة للرسمة ✨</button>
+        <button class="mode-btn" data-mode="hotspots" type="button" data-i18n="modeHotspots">أسرار الرسمة ✦</button>
+        <button class="mode-btn" data-mode="pentool" type="button" data-i18n="modePentool">خطوط البن تول ✒</button>
+      </div>
+
+      <!-- Before-Source Switch (Only shown in Compare Mode) -->
+      <div class="compare-source-bar" id="compareSourceBar">
+        <button class="source-pill active" data-source="photo" type="button" data-i18n="srcPhoto">الصورة الأصلية 📷</button>
+        <button class="source-pill" data-source="sketch" type="button" data-i18n="srcSketch">السكتش بالرصاص ✏️</button>
+      </div>
+
+      <!-- Interactive Artwork Frame -->
+      <div class="artwork-stage" id="artworkStage">
+        <div class="artwork-frame" id="eyeFrame">
+          <!-- Colored Pen-Tool Layer (Base) -->
+          <img src="assets/eye-galaxy-colored.png" alt="My Universe — A Galaxy in Your Eyes in Color" class="art-img art-colored" draggable="false" />
+
+          <!-- Before Layer (Original Photo or Sketch, Clipped by Slider) -->
+          <div class="sketch-overlay" id="sketchOverlay">
+            <img id="beforeCompareImg" src="assets/eye-original-photo.jpg" alt="Original Eye Photo" class="art-img art-sketch" draggable="false" />
+          </div>
+
+          <!-- Comparison Slider Handle -->
+          <div class="slider-divider" id="sliderDivider">
+            <div class="slider-line"></div>
+            <button class="slider-handle" id="sliderHandle" type="button" aria-label="Slide between original and colored drawing">
+              <span>⇄</span>
+            </button>
+          </div>
+
+          <!-- Animated Pen Tool Bezier SVG Overlay -->
+          <svg class="pentool-svg" id="pentoolSvg" viewBox="0 0 1000 1000" aria-hidden="true">
+            <path class="pen-path" d="M 330 430 C 440 335, 595 365, 690 540 C 660 640, 510 660, 390 545 C 345 495, 315 455, 330 430 Z" />
+            <path class="pen-path delay-1" d="M 420 475 A 105 98 0 1 1 630 475 A 105 98 0 1 1 420 475" />
+            <path class="pen-path delay-2" d="M 140 250 C 30 390, 45 600, 260 695 C 490 795, 760 770, 915 620" />
+            <path class="pen-path delay-2" d="M 185 155 C 390 45, 710 120, 865 320" />
+            <path class="pen-path delay-3" d="M 110 218 C 145 182, 225 148, 255 150 C 262 162, 200 202, 110 218 Z" />
+            <path class="pen-path delay-3" d="M 902 325 C 860 345, 860 400, 918 405 C 888 388, 885 348, 902 325 Z" />
+            <path class="pen-path delay-4" d="M 835 900 C 815 880, 795 900, 835 935 C 875 900, 855 880, 835 900 Z" />
+            <path class="pen-path delay-4" d="M 735 965 Q 845 925 955 872" />
+            <g class="pen-nodes">
+              <rect x="326" y="426" width="8" height="8" />
+              <rect x="686" y="536" width="8" height="8" />
+              <rect x="520" y="373" width="8" height="8" />
+              <rect x="520" y="569" width="8" height="8" />
+              <rect x="831" y="896" width="8" height="8" />
+              <rect x="831" y="931" width="8" height="8" />
+              <rect x="914" y="401" width="8" height="8" />
+            </g>
+          </svg>
+
+          <!-- Interactive Constellation Hotspots -->
+          <div class="hotspots-layer" id="hotspotsLayer">
+            <button class="hotspot-dot active" data-spot="pupil" style="left: 51%; top: 47.5%;" type="button" aria-label="Central Star in Pupil">
+              <span class="dot-core">✦</span>
+            </button>
+            <button class="hotspot-dot" data-spot="galaxy" style="left: 19%; top: 47%;" type="button" aria-label="Swirling Galaxy">
+              <span class="dot-core">✦</span>
+            </button>
+            <button class="hotspot-dot" data-spot="saturn" style="left: 18.5%; top: 21%;" type="button" aria-label="Saturn Planet">
+              <span class="dot-core">✦</span>
+            </button>
+            <button class="hotspot-dot" data-spot="moon" style="left: 90%; top: 37%;" type="button" aria-label="Crescent Moon">
+              <span class="dot-core">✦</span>
+            </button>
+            <button class="hotspot-dot" data-spot="heart" style="left: 84%; top: 90%;" type="button" aria-label="Brightest Star Trail">
+              <span class="dot-core">✧</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="mode-hint" id="modeHint" data-i18n="hintCompare">اسحبي النجمة يمين وشمال عشان تشوفي الصورة الأصلية وهي بتتحول للرسمة ✨</p>
+      </div>
+    </section>
+
+    <!-- Act II: Interactive Story Cards Explaining Every Detail of Her Eyes -->
+    <section class="details-section reveal" id="detailsSection">
+      <div class="section-head">
+        <span class="eyebrow" data-i18n="detailsEyebrow">تفاصيل الرسمة</span>
+        <h2 class="section-title" data-i18n="detailsTitle">كل خط فيها… بيحكي تفصيلة عن عنيكي</h2>
+      </div>
+
+      <div class="story-grid">
+        <article class="story-card active" data-spot="pupil" tabindex="0">
+          <div class="card-icon">✦</div>
+          <h3 data-i18n="spotPupilTitle">النجمة اللي في نص عنيكي</h3>
+          <p data-i18n="spotPupilDesc">
+            أكتر تفصيلة بتلفت النظر… اللمعة اللي جوا عنيكي، عاملة زي نجمة منوّرة مجرة كاملة حواليها.
+          </p>
+        </article>
+
+        <article class="story-card" data-spot="galaxy" tabindex="0">
+          <div class="card-icon">✧</div>
+          <h3 data-i18n="spotGalaxyTitle">المجرة اللي حوالين عنيكي</h3>
+          <p data-i18n="spotGalaxyDesc">
+            عنيكي مش مجرد نظرة عادية… تحسي إن حواليها عالم كامل من النجوم والألوان بيلف بهدوء.
+          </p>
+        </article>
+
+        <article class="story-card" data-spot="saturn" tabindex="0">
+          <div class="card-icon">🪐</div>
+          <h3 data-i18n="spotSaturnTitle">الكواكب اللي في المدار</h3>
+          <p data-i18n="spotSaturnDesc">
+            تفصيلتين وسط المجرة… كأن الكون كله متجمّع في كادر واحد بس عشان يكمل جمال الصورة.
+          </p>
+        </article>
+
+        <article class="story-card" data-spot="moon" tabindex="0">
+          <div class="card-icon">🌙</div>
+          <h3 data-i18n="spotMoonTitle">الهلال اللي في طرف السما</h3>
+          <p data-i18n="spotMoonDesc">
+            حتي القمر موجود على طرف الصورة بهدوء… كأنه بيكمل نور السما اللي حوالين عنيكي.
+          </p>
+        </article>
+
+        <article class="story-card wide-card" data-spot="heart" tabindex="0">
+          <div class="card-icon">✧</div>
+          <h3 data-i18n="spotHeartTitle">أحلى نجمة في السما</h3>
+          <p data-i18n="spotHeartDesc">
+            كل النجوم دي حواليكي وإنتي أحلى النجوم… تفصيلة صغيرة في آخر المدار بتختصر جمال الصورة كلها.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Act III: Celestial Crescent Portrait Showcase + Original Photo Toggle -->
+    <section class="portrait-section reveal">
+      <div class="portrait-grid">
+        <div class="portrait-visual-col">
+          <div class="portrait-card-wrap" id="portraitTilt">
+            <img id="portraitDisplayImg" src="assets/celestial-portrait.png" alt="Celestial Crescent Hijab Portrait" class="portrait-img" />
+            <div class="portrait-orbit-badge" data-i18n="portraitBadge">كل النجوم حواليكي ✨</div>
+          </div>
+          <div class="portrait-switch-bar">
+            <button class="source-pill active" data-portrait="art" type="button" data-i18n="portBtnArt">رسمة القمر والنجوم ✦</button>
+            <button class="source-pill" data-portrait="photo" type="button" data-i18n="portBtnPhoto">الصورة الأصلية 📷</button>
+          </div>
+        </div>
+
+        <div class="portrait-copy">
+          <span class="eyebrow" data-i18n="portraitEyebrow">تفاصيل الصورة التانية</span>
+          <h2 class="section-title" data-i18n="portraitTitle">مش بس عنيكي… إنتي كلك عالم لوحدك</h2>
+          <p class="portrait-text" data-i18n="portraitDesc">
+            كل النجوم دي حواليكي وإنتي أحلى النجوم… الهلال وراكي والإضاءة حواليكي، بس أكتر حاجة مميزة في الصورة كلها هي هدوء ملامحك اللي مخلي اللوحة ليها روح لوحدها.
+          </p>
+          <blockquote class="english-quote">
+            “Your eyes… a galaxy full of stars, and you are the most beautiful star ♡”
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- Act IV: Sealed Starlight Note (Admiring & Classy) -->
+    <section class="letter-section reveal">
+      <div class="letter-container">
+        <div class="envelope-stage" id="envelopeStage">
+          <div class="wax-seal-card" id="sealedPrompt">
+            <div class="seal-star">✦</div>
+            <h2 data-i18n="sealTitle">كلمة بسيطة على هامش الرسمة</h2>
+            <p data-i18n="sealSubtitle">حاجة بسيطة حبيت أقولهالك على الصورة دي…</p>
+            <button id="openLetterBtn" class="primary-glow-btn" type="button" data-i18n="openLetterBtn">افتحي الرسالة ✦</button>
+          </div>
+
+          <div class="opened-letter hidden" id="openedLetter">
+            <div class="letter-ornament">✦ &nbsp; My Universe &nbsp; ✦</div>
+            <p class="letter-body" data-i18n="letterP1">
+              أوقات كتير الواحد لما بيشوف صورة حلوة بيسرح في تفاصيلها… بس في صورتك إنتي، التفاصيل كلها بتاخد العين من أول نظرة.
+            </p>
+            <p class="letter-body" data-i18n="letterP2">
+              عشان كده حبيت أرسم عنيكي والصورة دي بأيدي خط بخط بالبن تول، وأحولها لمجرة وقمر ونجوم… يمكن تقدر توصفلك أنا شايف جمال عنيكي إزاي.
+            </p>
+            <p class="letter-body signature" data-i18n="letterSign">
+              كل النجوم دي حواليكي… وإنتي دايمًا أحلى النجوم ✨
+            </p>
+
+            <div class="finale-actions">
+              <button id="wishStarBtn" class="primary-glow-btn" type="button" data-i18n="wishBtn">نوّري السما بالنجوم ✨</button>
+            </div>
+
+            <div class="wish-reply hidden" id="wishReply">
+              <span class="wish-heart">✦</span>
+              <p data-i18n="wishReplyText">كل النجوم اتجمعت تاني حوالين أحلى نجمة ✨</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footerNote">مرسومة بالبن تول… لكل تفصيلة في عنيكي ✦</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
